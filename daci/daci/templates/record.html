@@ -1,0 +1,99 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,eyebrow,csrf,pill %}{% block title %}{{ s.name }} · Academic record{% endblock %}
+{% block main %}<div class="wrap page">{% if admin %}<a class="back"
+                                                        href="/admin">{{ icon('back', 15) }} Student register</a>{% endif %}
+<div class="page-title"><div>{{ eyebrow('01 / Registrar record' if admin else '02 / Student portal') }}<h1>{{ s.name }}<span>.</span></h1><p><span class="mono">{{ s.id }}</span> · {{ s.program }}</p></div>{% if admin %}<a class="button secondary"
+                                                                                                                                                                                                                              href="{{ url_for('edit_student',sid=s.id) }}">Edit student record {{ icon('diag', 15) }}</a>{% endif %}</div>
+<div class="record-grid">
+    <div class="stack">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("Academic file") }}
+                    <h2>Graduation progress</h2>
+                </div>
+                {{ pill(academic) }}
+            </div>
+            <div class="progress-overview"><span><b>{{ complete }}</b> / {{ checks|length }} requirements met</span><span class="mono">{{(complete*100/checks|length)|round|int}}%</span></div>
+            <div class="meter"
+                 role="progressbar"
+                 aria-label="Graduation requirements met"
+                 aria-valuemin="0"
+                 aria-valuemax="{{ checks|length }}"
+                 aria-valuenow="{{ complete }}">
+                <i style="--fill:{{ complete*100/checks|length }}%"></i>
+            </div>
+            <div class="req-list">{% for title,detail,ok,ratio in checks %}<details class="requirement"><summary><span class="req-icon {{'done' if ok else ''}}">{{ icon('check' if ok else 'pulse',15) }}</span><b>{{ title }}</b><span>{{'Complete' if ok else 'Incomplete'}}</span>{{ icon('down', 15) }}</summary><div class="req-detail"><strong>{{ detail }}</strong><div class="meter mini"><i style="--fill:{{ ratio*100 }}%"></i></div></div></details>{% endfor %}</div>
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("Private file") }}
+                    <h2>Academic details</h2>
+                </div>
+                {{ icon('lock', 21) }}
+            </div>
+            <dl class="facts">
+            {% for label,val in [('Department',s.department),('Admission year',s.batch),('Email',s.email),('Enrolled',s.enrolled),('Expected graduation',s.expected),('Recorded graduation',s.graduated or 'Pending'),('Completed courses',s.courses or 'None recorded')] %}<div><dt>{{ label }}</dt><dd>{{ val }}</dd></div>{% endfor %}</dl></section>
+            {% if admin and academic!="Graduated" %}<section class="panel"><div class="panel-head"><div>{{ eyebrow("Registrar action") }}<h2>Academic standing</h2></div></div>{% if academic=="Eligible for Graduation" %}
+                <form method="post"
+                      action="{{ url_for('standing',sid=s.id) }}"
+                      class="inline-form">
+                    {{ csrf() }}<input type="hidden" name="action" value="graduate"><label>Actual graduation date<input type="date"
+                                                                                                                        name="graduated"
+                                                                                                                        required
+                                                                                                                        min="{{ s.enrolled }}"
+                                                                                                                        max="{{ today() }}"
+                                                                                                                        value="{{ today() }}"></label><button class="button primary">Confirm graduation</button>
+                </form>
+            {% else %}<p class="muted">Graduation can be confirmed once all requirements are complete and enrollment is active.</p>{% endif %}
+            <form class="space-top"
+                  method="post"
+                  action="{{ url_for('standing',sid=s.id) }}">{{ csrf() }}<input type="hidden"
+                                                                                 name="action"
+                                                                                 value="{{'restore' if academic=='Withdrawn' else 'withdraw'}}"><button class="button secondary small">{{'Restore enrollment' if academic=='Withdrawn' else 'Mark as withdrawn'}}</button></form></section>{% endif %}
+    </div>
+    <aside class="stack">
+        <section class="panel credential" id="credential">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("Registry / Credential") }}
+                    <h2>Degree credential</h2>
+                </div>
+                <span class="icon-tile">{{ icon('credential', 23) }}</span>
+            </div>
+            <div class="status-row"><span>Registry status</span>{{ pill(chain.status) }}</div>
+            {% if row and (admin or chain.status in ["Valid","Revoked"]) %}
+                <div class="identifier">
+                    <span class="code">Credential ID</span>
+                    <div>
+                        <code id="credential-id">{{ row.id }}</code><button class="square"
+                                                                            type="button"
+                                                                            data-copy="credential-id"
+                                                                            aria-label="Copy credential ID">{{ icon('copy', 15) }}</button>
+                    </div>
+                </div>
+                <details class="hash"><summary>Document fingerprint {{ icon('down', 14) }}</summary><code>{{ row.digest }}</code><small>SHA-256 of the original PDF bytes.</small>{% if row.issue_tx %}<small>Issuance transaction</small><code>{{ row.issue_tx }}</code>{% endif %}{% if row.revoke_tx %}<small>Revocation transaction</small><code>{{ row.revoke_tx }}</code>{% endif %}</details>
+                <a class="button secondary full"
+                   href="{{ url_for('document',sid=s.id) }}">{{ icon('download', 16) }} Download degree PDF</a>
+            {% elif chain.status=="Registry unavailable" %}<p class="muted">The registry could not be reached. Refresh this record after the node is online.</p>
+            {% else %}<p class="muted">The university has not issued a degree credential for this record.</p>{% endif %}
+            {% if admin and academic=="Graduated" %}
+                {% if not row %}<form action="{{ url_for('prepare_pdf',sid=s.id) }}"
+                                      method="post"
+                                      enctype="multipart/form-data"
+                                      class="stack space-top"
+                                      data-busy="Sealing PDF…">{{ csrf() }}<label>Original degree PDF<input type="file" name="pdf" accept="application/pdf,.pdf" required><small>Up to 5 MiB. Choose the final document.</small></label><button class="button primary">{{ icon('file', 16) }} Seal document</button><p class="request-progress" role="status"></p></form>
+            {% elif chain.status in ["Valid","Not issued"] %}
+                {% set action = 'issue' if chain.status=='Not issued' else 'revoke' %}
+                <div class="wallet-box"
+                     data-wallet="{{ url_for('wallet',sid=s.id,action=action,stage='call') }}"
+                     data-confirm="{{ url_for('wallet',sid=s.id,action=action,stage='confirm') }}"
+                     data-key="{{ row.id }}-{{ action }}">
+                    {% if action=="revoke" %}<details><summary>Revoke this credential {{ icon('down', 14) }}</summary><p>Revocation is permanent. The student’s graduation record stays intact.</p><button type="button" class="button danger" data-sign>Revoke with MetaMask</button></details>{% else %}<p>The PDF is sealed. The authorized university wallet must approve issuance.</p><button type="button" class="button primary full" data-sign>Issue with MetaMask {{ icon('diag', 16) }}</button>{% endif %}
+                    <p class="wallet-message" role="status" aria-live="polite"></p>
+                    <button class="small-link" type="button" data-retry hidden>Check submitted transaction</button>
+                </div>
+            {% endif %}
+        {% endif %}
+    </section>
+    <section class="note-panel">{{ icon('shield', 24) }}<h3>Verification access</h3><p>Employers can check the credential ID. Student-ID lookup is {{'enabled' if s.disclose else 'off'}}. Sharing academic status is {{'enabled' if s.status_public else 'off'}}.</p></section></aside></div></div>{% endblock %}

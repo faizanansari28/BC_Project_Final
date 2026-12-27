@@ -1,0 +1,82 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,csrf,eyebrow,pill %}{% block title %}Verify a credential{% endblock %}
+{% block main %}<div class="wrap page"><div class="page-title"><div>{{ eyebrow("03 / Employer portal") }}<h1>Verify a credential<span>.</span></h1><p>Read the university’s registry entry and compare a degree PDF.</p></div><div class="access-tag">{{ icon('eye', 16) }} Public, read-only access</div></div>
+    <div class="verify-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("Verification request") }}
+                    <h2>Find a record</h2>
+                </div>
+                {{ icon('search', 23) }}
+            </div>
+            {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+            <form id="verify-form"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="stack"
+                  data-busy="Checking registry…">
+                {{ csrf() }}
+                <fieldset class="mode"><legend class="sr">Lookup method</legend>{% for key,title in [('credential','Credential ID'),('student','Student ID')] %}<label><input type="radio"
+                                                                                                                                                                              name="mode"
+                                                                                                                                                                              value="{{ key }}"
+                                                                                                                                                                              {% if data.get('mode','credential')==key %}checked{% endif %}>{{ title }}</label>{% endfor %}</fieldset>
+                <label>
+                    <span id="query-label">Lookup ID</span><input name="query"
+                                                                  id="query"
+                                                                  value="{{ data.get('query', '') }}"
+                                                                  maxlength="64"
+                                                                  required
+                                                                  spellcheck="false"
+                                                                  autocomplete="off"
+                                                                  placeholder="Enter the ID from the credential">
+                </label>
+                {% if example %}<button class="small-link sample"
+                                        type="button"
+                                        data-example="{{ example }}">Use a fictional sample ID {{ icon('arrow', 14) }}</button>{% endif %}
+                <details class="form-details"
+                         {% if data.get('name') or data.get('organization') %}open{% endif %}><summary>Optional matching details {{ icon('down', 15) }}</summary><div class="fields"><label>Student’s full name<input name="name" value="{{ data.get('name', '') }}" maxlength="100"></label><label>Organization<input name="organization"
+                                                                                                                                                                                                                                                                                                                     value="{{ data.get('organization', '') }}"
+                                                                                                                                                                                                                                                                                                                     maxlength="120"></label></div><small>A supplied name must match the private record. Organization is optional and is discarded after the request.</small></details>
+                <label class="file-field">
+                    Compare a degree PDF <small>Optional · Up to 5 MiB</small><input type="file"
+                                                                                     accept="application/pdf,.pdf"
+                                                                                     name="pdf">
+                </label>
+                <button class="button primary">{{ icon('shield', 17) }} Verify credential</button>
+                <p class="request-progress" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+        <section class="panel result-panel {{'has-result' if result else ''}}"
+                 aria-live="polite"
+                 id="result">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("Registry response") }}
+                    <h2>Verification result</h2>
+                </div>
+            </div>
+            {% if result %}
+                {% set lost = result.status=='Not found' %}{% set mismatch = result.document=='Does not match' %}
+                <div class="result-mark {{'bad' if result.status=='Revoked' or mismatch else 'neutral' if lost else 'good'}}">{{ icon('search' if lost else 'cross' if result.status=='Revoked' or mismatch else 'shield',34) }}</div>
+                <h3 class="result-title">{{'No matching credential' if lost else 'Credential revoked' if result.status=='Revoked' else 'Document mismatch' if mismatch else 'Credential verified'}}</h3>
+                <p class="muted">{{'Check the ID, name or disclosure permission and try again.' if lost else 'The university revoked this registry entry.' if result.status=='Revoked' else 'The supplied PDF differs from the university’s registered document.' if mismatch else 'The university’s credential is active on the configured chain.'}}</p>
+                <dl class="facts result-facts">
+                    <div>
+                        <dt>Credential status</dt>
+                        <dd>
+                            {{ pill(result.status) }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Document comparison</dt>
+                        <dd>
+                            {{ pill(result.document) }}
+                        </dd>
+                    </div>
+                    {% if result.academic %}<div><dt>Academic status</dt><dd>{{ result.academic }}</dd></div>{% endif %}
+                    {% if result.cid %}<div><dt>Credential ID</dt><dd><code>{{ result.cid }}</code></dd></div><div><dt>Issuing wallet</dt><dd><code>{{ result.issuer }}</code></dd></div>{% endif %}</dl><p class="micro">Lookup completed in {{ result.elapsed }} ms</p>
+{% else %}<div class="empty-result"><span class="empty-emblem">{{ icon('shield', 41) }}</span><h3>{{'Verification unavailable' if error else 'Awaiting a lookup'}}</h3><p>{{'Resolve the message on the form, then submit again.' if error else 'Enter an ID to see the credential status. Add a PDF to check its document fingerprint.'}}</p></div>{% endif %}
+    </section>
+    </div>
+    </div>
+{% endblock %}

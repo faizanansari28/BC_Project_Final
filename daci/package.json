@@ -1,0 +1,17 @@
+{
+  "name": "daci-registry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Ethereum node and pinned Solidity compiler for DACI",
+  "engines": {"node": ">=22.10.0"},
+  "scripts": {
+    "chain": "hardhat node --hostname 127.0.0.1",
+    "compile": "node scripts/compile.mjs",
+    "dev": "python manage.py serve"
+  },
+  "devDependencies": {
+    "hardhat": "3.0.16",
+    "solc": "0.8.28"
+  }
+}

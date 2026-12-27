@@ -1,0 +1,21 @@
+{% macro icon(name, size=20) -%}
+    <svg class="icon"
+         width="{{ size }}"
+         height="{{ size }}"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.55"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+        <use href="#i-{{ name }}"></use>
+    </svg>
+{%- endmacro %}
+{% macro csrf() %}
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% endmacro %}
+{% macro pill(label) -%}
+    <span class="pill {{ 'positive' if label in ['Valid','Graduated','Matches','Eligible for Graduation','Complete'] else 'negative' if label in ['Revoked','Withdrawn','Does not match'] else 'attention' if label in ['Registry unavailable','Requirements Incomplete','Incomplete'] else '' }}"><i></i>{{ label }}</span>
+{%- endmacro %}
+{% macro eyebrow(text) %}<div class="eyebrow"><span class="rule-mark"></span>{{ text }}</div>{% endmacro %}

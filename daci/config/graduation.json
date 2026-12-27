@@ -1,0 +1,7 @@
+{
+  "label": "Illustrative undergraduate requirements",
+  "required_credits": 132,
+  "required_semesters": 8,
+  "required_courses": ["CE101", "CE202", "CE303", "CE404"],
+  "require_fyp": true
+}

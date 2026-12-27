@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,csrf,eyebrow %}{% block title %}{{'University' if role=='admin' else 'Student'}} sign in{% endblock %}
+{% block main %}<div class="wrap login-layout"><div class="login-story">{{ eyebrow('Portal / '+('01' if role=='admin' else '02')) }}
+    <span class="login-symbol">{{ icon('university' if role=='admin' else 'student',48) }}</span>
+    <h1>
+        {{'University' if role=='admin' else 'Student'}}
+        <br>
+        <em>workspace.</em>
+    </h1>
+    <p>{{'Manage academic records and authorize degree issuance with the university wallet.' if role=='admin' else 'Review your graduation requirements, see the registry status and download your degree.'}}</p>
+    <div class="story-foot">{{ icon('lock', 15) }} {{'Authorized registrar access' if role=='admin' else 'Private academic record'}}</div>
+    </div>
+    <section class="panel login-panel">
+        {{ eyebrow("Secure access") }}
+        <h2>Sign in</h2>
+        <p class="muted">Use the credentials provided by your registrar.</p>
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="stack" data-busy="Signing in…">
+            {{ csrf() }}<label>{{'Admin username' if role=='admin' else 'Student ID'}}<input name="login"
+                                                                                             autocomplete="username"
+                                                                                             required
+                                                                                             maxlength="100"
+                                                                                             placeholder="{{'registrar' if role=='admin' else 'e.g. DEMO-2201'}}">
+            </label>
+            <label>
+                Password<input name="password"
+                               type="password"
+                               autocomplete="current-password"
+                               required
+                               maxlength="128">
+            </label>
+            <button class="button primary">Sign in {{ icon('arrow', 17) }}</button></form><a href="/#portals" class="back">{{ icon('back', 15) }} Portal directory</a></section></div>{% endblock %}

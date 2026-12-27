@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,csrf,eyebrow %}{% block title %}{{'Edit' if edit else 'Register'}} student{% endblock %}
+{% macro field(label,key,type='text',default='',minval='',maxval='',frozen=False) -%}
+    <label>{{ label }}<input name="{{ key }}"
+                             type="{{ type }}"
+                             value="{{ s.get(key,default) }}"
+                             {% if minval!='' %}min="{{ minval }}"{% endif %}
+                             {% if maxval!='' %}max="{{ maxval }}"{% endif %}
+                             {% if frozen %}readonly{% endif %}
+                             required></label>
+{%- endmacro %}
+{% block main %}<div class="wrap page narrow"><a class="back" href="/admin">{{ icon('back', 15) }} Student register</a>{{ eyebrow("University / Student record") }}<div class="page-title"><div><h1>{{'Edit record' if edit else 'Register a student'}}<span>.</span></h1><p>Academic details stay in the university’s private database.</p></div></div>
+    <form method="post" class="stack" data-busy="Saving record…">
+        {{ csrf() }}
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    {{ eyebrow("01 / Identity") }}
+                    <h2>Student details</h2>
+                </div>
+            </div>
+            <div class="fields">
+                {{ field('Student ID','id',frozen=edit) }}{{ field('Full name', 'name') }}{{ field('Email address', 'email', 'email') }}{{ field('Department', 'department') }}{{ field('Degree program', 'program') }}{{ field('Admission year','batch','number',today()[:4],1950,today()[:4]) }}{{ field('Enrollment date', 'enrolled', 'date') }}{{ field('Expected graduation', 'expected', 'date') }}
+            {% if not edit %}<label>Student login password<input type="password"
+                                                                 required
+                                                                 name="password"
+                                                                 minlength="10"
+                                                                 maxlength="128"
+                                                                 autocomplete="new-password"><small>At least 10 characters.</small></label>{% endif %}</div></section>
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        {{ eyebrow("02 / Graduation") }}
+                        <h2>Academic progress</h2>
+                    </div>
+                </div>
+                <p class="form-note">Demo rules require {{ rules.required_semesters }} semesters{% if rules.require_fyp %} and a completed final year project{% endif %}. Required course codes are {{ rules.required_courses|join(", ") }}.</p>
+                <div class="fields">
+                    {{ field('Earned credits', 'credits', 'number', 0, 0, 400) }}{{ field('Required credits','target','number',rules.required_credits,1,400) }}{{ field('Completed semesters', 'semesters', 'number', 0, 0, 30) }}
+                    <label>
+                        Completed course codes<input name="courses"
+                                                     value="{{ s.get('courses', '') }}"
+                                                     placeholder="CE101, CE202"><small>Separate codes with commas.</small>
+                    </label>
+                </div>
+                <label class="checkline"><input type="checkbox"
+                                                name="fyp"
+                                                {% if s.get('fyp') %}checked{% endif %}>Final year project completed</label></section>
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        {{ eyebrow("03 / Employer access") }}
+                        <h2>Disclosure settings</h2>
+                    </div>
+                </div>
+                <label class="checkline"><input type="checkbox"
+                                                name="disclose"
+                                                {% if s.get('disclose') %}checked{% endif %}>Permit an employer to look up an issued credential by student ID.</label>
+                <label class="checkline"><input type="checkbox"
+                                                name="status_public"
+                                                {% if s.get('status_public') %}checked{% endif %}>Show academic status with the public verification result.</label></section>
+            <div class="form-actions"><a href="/admin" class="button secondary">Cancel</a><button class="button primary">Save student record {{ icon('check', 17) }}</button></div></form></div>{% endblock %}

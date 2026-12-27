@@ -1,0 +1,48 @@
+{% from 'ui.html' import icon,csrf %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#101e33">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description"
+              content="Issue, manage and verify academic credentials through the DACI registry.">
+        <title>{% block title %}Academic credential registry{% endblock %} · DACI</title><link rel="icon"
+                                                                                               href="{{ url_for('static',filename='mark.svg') }}"
+                                                                                               type="image/svg+xml"><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+        <script defer src="{{url_for('static',filename='app.js')}}"></script>
+        {% block scripts %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}workspace{% endblock %}">
+        {% include "symbols.html" %}
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="topbar">
+            <div class="wrap nav">
+                <a class="brand" href="/">
+                    <svg width="34" height="34" aria-hidden="true">
+                        <use href="#i-mark"></use>
+                    </svg><b>DACI</b><span>Academic
+                        <br>
+                    Registry</span></a>
+                    <button class="nav-toggle"
+                            type="button"
+                            aria-label="Open navigation"
+                            aria-expanded="false"
+                            aria-controls="topnav">{{ icon("menu") }}</button>
+                    <nav id="topnav" aria-label="Main navigation">
+                        <a href="/#portals">Portals</a><a href="/#protocol">How it works</a>
+                    {% if session.get("role") %}<a href="{{ url_for(session.role + '_home') }}">My workspace</a><form action="/logout" method="post">{{ csrf() }}<button class="nav-cta" type="submit">Sign out {{ icon('diag', 15) }}</button></form>
+                {% else %}<a class="nav-cta"
+                             href="/verify">Verify a credential {{ icon('diag', 15) }}</a>{% endif %}</nav></div></header>
+    <main id="main">{% with msgs=get_flashed_messages(with_categories=true) %}{% if msgs %}<div class="wrap notices">{% for cat,msg in msgs %}<p class="notice {{ cat }}" role="status">{{ icon('info', 17) }} {{ msg }}</p>{% endfor %}</div>{% endif %}{% endwith %}{% block main %}{% endblock %}</main>
+    <footer>
+        <div class="wrap footer">
+            <a class="brand" href="/">
+                <svg width="27" height="27" aria-hidden="true">
+                    <use href="#i-mark"></use>
+                </svg><b>DACI</b></a><span>Decentralized Academic Credential Verification</span><a href="/#portals">Portal directory {{ icon('diag', 13) }}</a>
+            </div>
+        </footer>
+    </body>
+</html>

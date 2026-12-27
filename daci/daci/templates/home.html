@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,eyebrow %}
+{% block body_class %}landing{% endblock %}
+{% block scripts %}<script defer src="{{url_for('static',filename='network.js')}}"></script>{% endblock %}
+{% block main %}
+    <section class="hero">
+        <div class="wrap hero-grid">
+            <div class="hero-copy">
+                {{ eyebrow("Decentralized academic registry") }}
+                <h1>
+                    A degree you
+                    <br>
+                    can <em>verify.</em>
+                </h1>
+                <p>Issue, hold and verify academic credentials through a university-signed blockchain record.</p>
+                <div class="hero-ctas"><a class="button ice" href="/verify">Verify a credential {{ icon('arrow', 18) }}</a><a class="text-on-dark" href="#portals">Explore portals {{ icon('down', 15) }}</a></div>
+            </div>
+            <figure class="network-panel" id="network" aria-labelledby="network-title">
+                <div class="figure-bar"><span id="network-title"><span class="crossmark">✳</span> Registry topology</span><span>FIG. 01</span></div>
+                <svg id="network-plot"
+                     viewBox="0 0 540 310"
+                     preserveAspectRatio="xMidYMid meet"
+                     role="img"
+                     aria-label="An isometric network links the university, the credential, its student holder and the employer. Use the node controls below to explore each role.">
+                </svg>
+                <noscript>
+                    <p class="network-fallback">University → Signed credential → Student holder → Employer verification.</p>
+                </noscript>
+                <div class="network-controls"><div class="node-tabs" aria-label="Explore the network">{% for key,name in [('university','University'),('credential','Credential'),('student','Student'),('employer','Employer')] %}<button data-node="{{ key }}"
+                                                                                                                                                                                                                                           type="button"
+                                                                                                                                                                                                                                           aria-pressed="{{'true' if key=='credential' else 'false'}}">{{ name }}</button>{% endfor %}</div><button id="motion-toggle"
+                                                                                                                                                                                                                                                                                                                                                    type="button"
+                                                                                                                                                                                                                                                                                                                                                    class="motion"
+                                                                                                                                                                                                                                                                                                                                                    aria-label="Pause network motion"
+                                                                                                                                                                                                                                                                                                                                                    title="Pause network motion">{{ icon('pause', 14) }}</button></div>
+                <figcaption id="node-note"
+                            aria-live="polite">Credential · The registry anchors the document fingerprint.</figcaption>
+            </figure>
+        </div>
+    </section>
+    <section id="portals" class="section portals">
+        <div class="wrap">
+            {{ eyebrow("01 / Portal directory") }}
+            <div class="section-intro">
+                <h2>Choose your portal<span>.</span></h2>
+                <p>
+                    Each workspace opens a different part
+                    <br class="wide-only">
+                    of the same credential record.
+                </p>
+            </div>
+            <div class="role-grid">
+                {% for num,title,ic,desc,action,link,color in [
+                    ('01','University','university','Register students, review graduation requirements and sign credentials.','Open admin portal','/admin','blue'),
+                    ('02','Student','student','Track your academic progress and access your issued degree.','Open student portal','/student','teal'),
+                    ('03','Employer','employer','Check a credential’s current status and compare a supplied degree PDF.','Open verification','/verify','copper')] %}
+                    <a class="role-card {{ color }}" href="{{ link }}" data-tilt>
+                        <div class="role-top"><span class="icon-tile">{{ icon(ic,27) }}</span><span class="code">PORTAL / {{ num }}</span></div>
+                        <h3>{{ title }}</h3>
+                        <p>{{ desc }}</p>
+                        <div class="role-link">{{ action }} {{ icon('diag', 17) }}</div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="protocol section" id="protocol">
+        <div class="wrap protocol-grid">
+            <div>
+                {{ eyebrow("02 / Verification protocol") }}
+                <h2>
+                    From degree
+                    <br>
+                    to <em>proof.</em>
+                </h2>
+                <p class="muted">The registry keeps a public record of issuance. Academic files stay with the university.</p>
+            </div>
+            <div class="steps">
+                {% for n,t,b in [('01','Confirm graduation','The registrar checks the academic record and seals the original degree PDF.'),('02','Sign the credential','The university wallet registers a random credential ID and the PDF’s SHA-256 fingerprint.'),('03','Verify the record','The employer reads the current status and can compare the bytes of a supplied document.')] %}
+                    <div class="step"><span>{{ n }}</span><div><h3>{{ t }}</h3><p>{{ b }}</p></div></div>{% endfor %}</div></div></section>
+{% endblock %}

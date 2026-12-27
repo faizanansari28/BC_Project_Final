@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,eyebrow,pill %}{% block title %}University workspace{% endblock %}
+{% block main %}<div class="wrap page"><div class="page-title"><div>{{ eyebrow("01 / University portal") }}<h1>Registrar’s workspace<span>.</span></h1><p>Manage student records from enrollment through issuance.</p></div><a class="button primary" href="/admin/register">{{ icon('plus', 16) }} Register student</a></div>
+    <div class="stat-grid">
+        {% for value,label,ic in [(stats[0],'Registered students','student'),(stats[1],'Eligible for graduation','credential'),(stats[2],'Graduated','university')] %}
+            <div class="stat" data-tilt><span class="stat-icon">{{ icon(ic,21) }}</span><strong>{{ value }}</strong><span>{{ label }}</span></div>{% endfor %}</div>
+    <section class="panel"><div class="panel-head"><div>{{ eyebrow("Record index") }}<h2>Student register</h2></div><form method="get" class="search"><label class="sr" for="q">Search by name or student ID</label><input id="q" name="q" value="{{ q }}" placeholder="Name or student ID"><button class="square" aria-label="Search records">{{ icon('search', 18) }}</button>{% if q %}<a href="/admin" class="small-link">Clear</a>{% endif %}</form></div>
+        <div class="table-scroll" tabindex="0" aria-label="Student register"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Academic status</th><th><span class="sr">Open record</span></th></tr></thead><tbody>{% for s,status in rows %}
+            <tr>
+                <td data-label="Student"><a href="{{ url_for('admin_record',sid=s.id) }}"><b>{{ s.name }}</b></a></td>
+                <td data-label="Student ID" class="mono">{{ s.id }}</td>
+                <td data-label="Program">{{ s.program }}</td>
+                <td data-label="Status">{{ pill(status) }}</td>
+                <td><a class="small-link"
+                       aria-label="Open {{ s.name }}’s record"
+                       href="{{ url_for('admin_record',sid=s.id) }}">Open {{ icon('diag', 14) }}</a></td>
+            </tr>
+        {% else %}<tr><td colspan="5">No records match this search.</td></tr>{% endfor %}</tbody></table></div></section></div>{% endblock %}

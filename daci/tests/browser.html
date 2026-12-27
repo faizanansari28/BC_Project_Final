@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>DACI browser checks</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font: 15px system-ui;
+        color: #213448;
+        margin: 18px;
+      }
+      h1 {
+        margin: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 5px 9px;
+      }
+      #view {
+        overflow: auto;
+        background: #d9dedd;
+        border: 1px solid #adbabf;
+        padding: 8px;
+        margin: 10px 0;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        background: white;
+        max-width: none;
+      }
+      #log {
+        font: 12px/1.35 monospace;
+        white-space: pre-wrap;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+    </style>
+    <script defer src="/__qa/checks.js"></script>
+  </head>
+  <body>
+    <h1>DACI browser checks</h1>
+    <p>
+      These views use fictional fixtures rendered by the same Flask templates
+      and production assets.
+    </p>
+    <div class="toolbar">
+      <button id="run">Run browser checks</button
+      ><label
+        >Inspect
+        <select id="page">
+          <option>home</option>
+          <option>admin</option>
+          <option>register</option>
+          <option>student</option>
+          <option>verify</option>
+          <option>login</option>
+          <option>wallet</option>
+          <option>reduced</option>
+        </select></label
+      ><label
+        >Width
+        <select id="width">
+          <option>320</option>
+          <option selected>390</option>
+          <option>768</option>
+          <option>1280</option>
+        </select></label
+      ><button id="show">Show view</button
+      ><b id="summary" role="status">Ready</b>
+    </div>
+    <div id="view">
+      <iframe title="DACI test viewport" height="770"></iframe>
+    </div>
+    <pre id="log"></pre>
+  </body>
+</html>

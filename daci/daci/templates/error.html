@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% from 'ui.html' import icon,eyebrow %}{% block title %}Request unavailable{% endblock %}
+{% block main %}<div class="wrap page narrow"><div class="panel">{{ eyebrow('Request / '+status|string) }}<h1>Request unavailable<span>.</span></h1><p>{{ message }}</p><a class="button secondary" href="/">{{ icon('back', 15) }} Return to the registry</a></div></div>{% endblock %}
